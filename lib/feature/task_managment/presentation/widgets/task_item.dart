@@ -11,13 +11,11 @@ import 'package:intl/intl.dart';
 
 String formattedDate(String date) {
   DateTime dateTime = DateTime.parse(date);
-  String formatted = DateFormat('dd-MM-yyyy').format(dateTime);
-  return formatted;
+  return DateFormat('dd-MM-yyyy').format(dateTime);
 }
 
 class TaskItem extends ConsumerStatefulWidget {
   const TaskItem(this.task, {super.key});
-
   final Task task;
 
   @override
@@ -25,20 +23,19 @@ class TaskItem extends ConsumerStatefulWidget {
 }
 
 class _TaskItemState extends ConsumerState<TaskItem> {
+
   void _deleteTask(String taskId) {
     final userId = ref.watch(currentUserProvider)!.uid;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text("Are you sure", style: AppStyles.titleTextStyle),
         icon: const Icon(Icons.delete, size: 60, color: Colors.red),
-        alignment: Alignment.center,
         content: const Text('Tap to delete the task!'),
         actions: [
           ElevatedButton(
-            onPressed: () {
-              context.pop();
-            },
+            onPressed: () => context.pop(),
             child: Text('Cancel', style: AppStyles.normalTextStyle),
           ),
           ElevatedButton(
@@ -46,11 +43,10 @@ class _TaskItemState extends ConsumerState<TaskItem> {
               await ref
                   .read(firestoreControllerProvider.notifier)
                   .deleteTask(userId: userId, taskId: taskId);
-              if (mounted) {
-                context.pop();
-              }
+
+              if (mounted) context.pop();
             },
-            child: Text('delete ', style: AppStyles.normalTextStyle),
+            child: Text('Delete', style: AppStyles.normalTextStyle),
           ),
         ],
       ),
@@ -66,95 +62,49 @@ class _TaskItemState extends ConsumerState<TaskItem> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(
-          Icons.edit,
-          color: Colors.green,
-          size: 40,
-        ),
-        title: Text(
-          'Update Task',
-          style: AppStyles.normalTextStyle,
-        ),
+        icon: const Icon(Icons.edit, color: Colors.green),
+        title: Text('Update Task', style: AppStyles.normalTextStyle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             TextField(
               controller: titleController,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-              ),
+              decoration: const InputDecoration(labelText: 'Title'),
             ),
             TextField(
-              controller: descriptionController, 
-              decoration: const InputDecoration(
-                labelText: 'Description ',
-              ),
+              controller: descriptionController,
+              decoration: const InputDecoration(labelText: 'Description'),
             ),
           ],
         ),
         actions: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  context.pop();
-                },
-                child: Text(
-                  'cancel ',
-                  style: AppStyles.normalTextStyle,
-                ),
-              ),
+          ElevatedButton(
+            onPressed: () => context.pop(),
+            child: Text('Cancel', style: AppStyles.normalTextStyle),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final userId = ref.read(currentUserProvider)!.uid;
 
+              final newTask = Task(
+                title: titleController.text,
+                description: descriptionController.text,
+                priority: widget.task.priority,
+                id: widget.task.id,
+                isComplete: widget.task.isComplete,
+                date: DateTime.now().toString(),
+              );
 
+              ref.read(firestoreControllerProvider.notifier).updateTask(
+                    task: newTask,
+                    userId: userId,
+                    taskId: widget.task.id,
+                  );
 
-
-
-
-
-SizedBox(width: SizeConfig.getProportionateWidth(20)),
-
-ElevatedButton(
-  onPressed: () {
-    String newTitle = titleController.text;
-    String newDesc = descriptionController.text;
-
-    final userId = ref.read(currentUserProvider)!.uid;
-
-    final newTask=Task(title: newTitle,
-     description: newDesc,
-     priority: widget.task.priority,
-     id: widget.task.id,
-     isComplete: widget.task.isComplete,
-      date: DateTime.now().toString(),
-      );
-
-
-ref.read(firestoreControllerProvider.notifier).updateTask(task: newTask,
- userId: userId, 
- taskId: widget.task.id); 
-context.pop();
-
-
-  },
-  child: Text(
-    'Update',
-    style: AppStyles.normalTextStyle,
-  ),
-),
-
-
-
-
-
-
-
-
-
-               
-            ],
-          )
+              context.pop();
+            },
+            child: Text('Update', style: AppStyles.normalTextStyle),
+          ),
         ],
       ),
     );
@@ -172,7 +122,10 @@ context.pop();
         color: Colors.black,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
+          /// LEFT SIDE
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +137,9 @@ context.pop();
                     color: Colors.white,
                   ),
                 ),
+
                 SizedBox(height: SizeConfig.getProportionateHeight(10)),
+
                 Text(
                   widget.task.description,
                   style: AppStyles.normalTextStyle.copyWith(
@@ -193,13 +148,16 @@ context.pop();
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+
                 SizedBox(height: SizeConfig.getProportionateHeight(20)),
+
+                /// PRIORITY + DATE ROW
                 Row(
                   children: [
+                    /// PRIORITY
                     Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.all(5),
-                      height: SizeConfig.getProportionateHeight(40),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
                         color: Colors.deepOrange,
                         borderRadius: BorderRadius.circular(10),
@@ -211,29 +169,38 @@ context.pop();
                         ),
                       ),
                     ),
-                    SizedBox(width: SizeConfig.getProportionateWidth(10)),
-                    Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.all(5),
-                      height: SizeConfig.getProportionateHeight(40),
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            color: Colors.black,
-                            size: 20,
-                          ),
-                          Text(
-                            formattedDate(widget.task.date),
-                            style: AppStyles.normalTextStyle.copyWith(
-                              color: Colors.white,
+
+                    SizedBox(width: 10),
+
+                    /// DATE
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_month,
+                              color: Colors.black,
+                              size: 18,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                formattedDate(widget.task.date),
+                                style: AppStyles.normalTextStyle.copyWith(
+                                  color: Colors.white,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -241,71 +208,66 @@ context.pop();
               ],
             ),
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Transform.scale(
-                  scale: 1.9,
-                  child: Checkbox(
-                    value: widget.task.isComplete,
-                    onChanged: (bool? value) {
-                      if (value == null) {
-                        return;
-                      } else {
-                        final userId = ref.watch(currentUserProvider)!.uid;
-                        ref
-                            .read(firestoreRepositoryProvider)
-                            .updateTaskCompletion(
-                              userId: userId,
-                              taskId: widget.task.id,
-                              isComplete: value,
-                            );
-                      }
-                    },
-                  ),
-                ),
-                GestureDetector(
-                  onTap: _updateTask,
-                  child: Container(
-                    height: SizeConfig.getProportionateHeight(40),
-                    padding: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      color: Colors.pink,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.edit,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    _deleteTask(widget.task.id);
+
+          SizedBox(width: 10),
+
+          /// RIGHT SIDE (NO Flexible here)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+
+              /// CHECKBOX
+              Transform.scale(
+                scale: 1.4,
+                child: Checkbox(
+                  value: widget.task.isComplete,
+                  onChanged: (value) {
+                    if (value == null) return;
+
+                    final userId = ref.watch(currentUserProvider)!.uid;
+
+                    ref.read(firestoreRepositoryProvider).updateTaskCompletion(
+                          userId: userId,
+                          taskId: widget.task.id,
+                          isComplete: value,
+                        );
                   },
-                  child: Container(
-                    height: SizeConfig.getProportionateHeight(40),
-                    padding: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.delete,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
-                  ),
                 ),
-              ],
-            ),
+              ),
+
+              SizedBox(height: 8),
+
+              /// EDIT
+              GestureDetector(
+                onTap: _updateTask,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Colors.pink,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.edit, color: Colors.white),
+                ),
+              ),
+
+              SizedBox(height: 8),
+
+              /// DELETE
+              GestureDetector(
+                onTap: () => _deleteTask(widget.task.id),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.delete, color: Colors.white),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 }
-
-
